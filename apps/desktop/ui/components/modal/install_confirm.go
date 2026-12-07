@@ -18,9 +18,6 @@ import (
 	"lunabox/desktop/ui/theme"
 )
 
-// monoFont 是 font-mono 在 Windows 的 Chromium 里实际生效的字体（ui-monospace、SFMono-Regular、Menlo、Monaco 都没有）。
-const monoFont = "Consolas"
-
 // InstallConfirm 是 InstallConfirmModal 的状态：App.tsx 的 installRequest 与组件自己的 loading。根布局持有它，
 // lunabox:// 安装请求（install:pending、GetPendingInstall）用 Show 打开。
 type InstallConfirm struct {
@@ -161,13 +158,13 @@ func installInfo(c *ui.Context, t *theme.Theme, req *vo.InstallRequest, p Instal
 			href := edit.SourceURL(enums.SourceType(req.MetaSource), req.MetaID, erogameScape)
 			row("meta", installSourceLabel(req.MetaSource), false, func() {
 				if href == "" {
-					components.Text(c, req.MetaID, theme.TextSM, theme.WeightNormal, plain).Font(monoFont)
+					components.MonoText(c, req.MetaID, theme.TextSM, theme.WeightNormal, plain)
 					return
 				}
 				// cursor-pointer border-0 bg-transparent p-0 text-sm text-primary-600 font-mono hover:underline
 				btn := ui.ButtonBase(c.Key("meta-link")).FocusRing(false).OnClick(func() { c.OpenURL(href) })
 				btn.Children(func() {
-					txt := components.Text(c, req.MetaID, theme.TextSM, theme.WeightNormal, link).Font(monoFont)
+					txt := components.MonoText(c, req.MetaID, theme.TextSM, theme.WeightNormal, link)
 					if btn.Hovered() {
 						txt.Underline()
 					}
@@ -176,7 +173,7 @@ func installInfo(c *ui.Context, t *theme.Theme, req *vo.InstallRequest, p Instal
 		}
 		if req.Size > 0 {
 			row("size", locales.InstallModalSize(), false, func() {
-				components.Text(c, formatInstallSize(req.Size), theme.TextSM, theme.WeightNormal, plain).Font(monoFont)
+				components.MonoText(c, formatInstallSize(req.Size), theme.TextSM, theme.WeightNormal, plain)
 			})
 		}
 	})

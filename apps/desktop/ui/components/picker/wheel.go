@@ -358,7 +358,7 @@ func wheelMask(y, h float32) float32 {
 const maskStrip = 2 // 渐隐区里按 2 DIP 高的横条分段画，每条取条中心的不透明度
 
 func wheelSpan(label string, color ui.Color) ui.Span {
-	return ui.Span{Text: label, Font: theme.UIFont, Size: 20, Weight: theme.WeightSemibold, Color: color, Features: "tnum"}
+	return ui.Span{Text: label, Font: theme.ActiveUIFont(), Size: 20, Weight: theme.WeightSemibold, Color: color, Features: "tnum"}
 }
 
 // drawWheel 画一列滚轮：圆柱上的选项（渐隐），再在中间 32px 的高亮窗里平铺地画高亮色的选项。

@@ -196,8 +196,8 @@ func textField(c *ui.Context, t *theme.Theme, key string, value *string, placeho
 		FontSize(theme.TextSM.Size).FixedLineHeight(theme.TextSM.Line).TextColor(t.TextStrong).
 		Background(fieldBg).Placeholder(placeholder).Label(placeholder).
 		Border(t.HL, fieldBorder)
-	if theme.UIFont != "" {
-		in.Font(theme.UIFont)
+	if family := theme.ActiveUIFont(); family != "" {
+		in.Font(family)
 	}
 	if in.Focused() {
 		in.Shadow(0, 0, 0, 2, t.FieldFocus())

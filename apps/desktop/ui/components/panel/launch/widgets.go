@@ -10,10 +10,6 @@ import (
 	"lunabox/desktop/ui/theme"
 )
 
-// monoFont 是 font-mono 在 Windows 的 Chromium 里实际生效的字体：字体栈 ui-monospace, SFMono-Regular, Menlo, Monaco,
-// Consolas… 里前几个都不存在，落到 Consolas。
-const monoFont = "Consolas"
-
 // 原版用到、theme 里没有的颜色（uno.config.ts 的 primary、warning、neutral-900）。
 var (
 	primary100 = ui.Hex("#ede9fe")
@@ -36,11 +32,6 @@ var (
 	textSMRelax  = theme.FontStep{Size: 14, Line: 22.75} // text-sm leading-relaxed
 	buttonTextMD = theme.FontStep{Size: 14, Line: 14}    // BetterButton md：text-sm leading-none
 )
-
-// monoText 是 font-mono 的文字。Consolas 的升部+降部小于 CSS 行高，不需要 components.Text 的负外边距。
-func monoText(c *ui.Context, s string, f theme.FontStep, weight int, color ui.Color) ui.Element {
-	return ui.Text(c, s).Font(monoFont).FontSize(f.Size).FixedLineHeight(f.Line).FontWeight(weight).TextColor(color)
-}
 
 // cardTitle：h3 text-lg font-semibold text-brand-900 dark:text-white，bottom 是外层 div 的 pb-*。
 func cardTitle(c *ui.Context, t *theme.Theme, s string, bottom float32) ui.Element {
@@ -102,7 +93,7 @@ func actionInput(c *ui.Context, t *theme.Theme, key string, value *string, label
 	var in ui.Element
 	row.Children(func() {
 		in = ui.TextInputBase(c.Key("input"), value).Grow(1).Basis(0).MinWidth(0).Padding(8, 12).
-			Font(monoFont).FontSize(theme.TextBase.Size).FixedLineHeight(theme.TextBase.Line).TextColor(t.TextStrong).
+			Font(theme.ActiveMonoFont()).FontSize(theme.TextBase.Size).FixedLineHeight(theme.TextBase.Line).TextColor(t.TextStrong).
 			Placeholder(placeholder).PlaceholderColor(t.FieldPlaceholder()).Label(label)
 		for _, a := range actions {
 			btn := ui.ButtonBase(c.Key(a.icon)).Size(40, 40).Center().Shrink(0).FocusRing(false).Label(a.label)

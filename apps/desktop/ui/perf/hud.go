@@ -8,6 +8,8 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+
+	"lunabox/desktop/ui/theme"
 )
 
 // HUD 是左下角的性能面板（F2 切换），extra 是调用方补充的行（数据量、封面等）。
@@ -36,7 +38,7 @@ func HUD(c *ui.Context, p *Perf, b *Bench, extra []string) {
 		ui.Column(c).Absolute().Left(12).Bottom(12).Padding(8, 10).Radius(8).Gap(2).
 			Background(ui.RGBA(0, 0, 0, 0.72)).PassThrough().Children(func() {
 			for _, l := range lines {
-				ui.Text(c, l).FontSize(11).Font("Consolas").TextColor(ui.Hex("#ffffff")).NoWrap()
+				ui.Text(c, l).FontSize(11).Font(theme.ActiveMonoFont()).TextColor(ui.Hex("#ffffff")).NoWrap()
 			}
 		})
 	})

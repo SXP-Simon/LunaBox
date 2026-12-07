@@ -54,8 +54,8 @@ func tagSelectInput(c *ui.Context, t *theme.Theme, p TagSelectProps) {
 		FontSize(theme.TextXS.Size).FixedLineHeight(theme.TextXS.Line).TextColor(t.TextStrong).
 		Placeholder(locales.TagsInputPlaceholder()).PlaceholderColor(t.FieldPlaceholder()).
 		Label(locales.TagsInputPlaceholder())
-	if theme.UIFont != "" {
-		in.Font(theme.UIFont)
+	if family := theme.ActiveUIFont(); family != "" {
+		in.Font(family)
 	}
 	focused := in.Focused()
 	// 主题插件覆盖 inputBg / inputBorder / inputFocus 后跟随插件，否则保持原版配色

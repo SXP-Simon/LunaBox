@@ -14,9 +14,6 @@ import (
 	"lunabox/desktop/ui/theme"
 )
 
-// monoFont 是 code（font-mono）在 Windows 的 Chromium 里实际生效的字体（ui-monospace、SFMono-Regular、Menlo、Monaco 都没有）。
-const monoFont = "Consolas"
-
 // setupAPI 是面板用到的 PortableSetupService 方法（测试里替换会写注册表的调用）。
 type setupAPI interface {
 	GetStatus() (service.PortableSetupStatus, error)
@@ -278,7 +275,7 @@ func detailLine(c *ui.Context, t *theme.Theme, key, label, value string) {
 	ui.Row(c.Key(key)).FillWidth().Wrap().Gap(8).AlignItems(ui.Start).Children(func() {
 		components.TextMargin(c, label, theme.TextXS, theme.WeightNormal, t.Pick(theme.Brand500, theme.Brand400), 2, 0, 0, 0).NoWrap()
 		ui.Box(c).Shrink(1).MinWidth(0).Padding(2, 6).Radius(4).Background(t.Pick(theme.Brand100, theme.Brand700)).Children(func() {
-			components.Text(c, value, theme.TextXS, theme.WeightNormal, t.Pick(theme.Brand800, theme.Brand200)).Font(monoFont)
+			components.MonoText(c, value, theme.TextXS, theme.WeightNormal, t.Pick(theme.Brand800, theme.Brand200))
 		})
 	})
 }

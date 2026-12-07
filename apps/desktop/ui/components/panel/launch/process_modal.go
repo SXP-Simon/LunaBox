@@ -115,8 +115,8 @@ func (m *processModal) searchInput(c *ui.Context, t *theme.Theme) {
 			Background(t.Themed("inputBg", t.InputBg, t.Pick(theme.White, theme.Brand700))).
 			Border(t.HL, t.Themed("inputBorder", t.InputBorder, t.Pick(theme.Brand200, theme.Brand600))).
 			Placeholder(locales.ProcessSelectModalSearchPlaceholder()).Label(locales.ProcessSelectModalSearchPlaceholder())
-		if theme.UIFont != "" {
-			in.Font(theme.UIFont)
+		if family := theme.ActiveUIFont(); family != "" {
+			in.Font(family)
 		}
 		if in.Focused() {
 			in.Shadow(0, 0, 0, 2, t.Accent)
@@ -195,7 +195,7 @@ func (m *processModal) processRow(c *ui.Context, t *theme.Theme, pr processutils
 	btn.OnClick(func() { m.selected = pr.Name }).Children(func() {
 		ui.Row(c).Gap(12).AlignItems(ui.Center).MinWidth(0).Children(func() {
 			components.Icon(c, "application", 18, iconColor)
-			monoText(c, pr.Name, theme.TextSM, weight, nameColor).SingleLine()
+			components.MonoText(c, pr.Name, theme.TextSM, weight, nameColor).SingleLine()
 		})
 		components.Text(c, fmt.Sprintf("PID:%d", pr.PID), theme.TextXS, theme.WeightNormal, t.Pick(theme.Brand400, theme.Brand500)).NoWrap()
 	})

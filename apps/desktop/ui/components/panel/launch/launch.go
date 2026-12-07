@@ -395,7 +395,7 @@ func (h *handlers) processCard(c *ui.Context, t *theme.Theme) {
 			bg, border := t.GlassInput(t.Themed("inputBg", t.InputBg, t.Pick(theme.Brand50, theme.Brand700)), t.Themed("inputBorder", t.InputBorder, t.Pick(theme.Brand300, theme.Brand600)))
 			ui.Column(c.Key("executable")).Padding(8, 12).Radius(6).Border(t.HL, border).
 				Background(bg).Children(func() {
-				monoText(c, name, theme.TextSM, theme.WeightNormal, t.TextStrong)
+				components.MonoText(c, name, theme.TextSM, theme.WeightNormal, t.TextStrong)
 			})
 			components.TextMargin(c, locales.GameLaunchExecutableHint(),
 				theme.TextXS, theme.WeightNormal, theme.Brand500, 4, 0, 0, 0)
@@ -703,7 +703,7 @@ func (h *handlers) steamProton(c *ui.Context, t *theme.Theme) {
 			components.Text(c, notice, theme.TextXS, theme.WeightNormal, color)
 		}
 		if info != nil && info.SteamRoot != "" {
-			monoText(c, info.SteamRoot, theme.TextXS, theme.WeightNormal, t.TextFaint)
+			components.MonoText(c, info.SteamRoot, theme.TextXS, theme.WeightNormal, t.TextFaint)
 		}
 	})
 }
@@ -722,7 +722,7 @@ func (h *handlers) steamPrefix(c *ui.Context, t *theme.Theme) {
 			text.Children(func() {
 				components.Text(c, locales.GameLaunchSteamProtonPrefix(), theme.TextSM, theme.WeightMedium, t.Pick(theme.Brand800, theme.Brand200))
 				if path != "" {
-					monoText(c, path, theme.TextXS, theme.WeightNormal, t.TextMuted).Margin(4, 0, 0, 0)
+					components.MonoText(c, path, theme.TextXS, theme.WeightNormal, t.TextMuted).Margin(4, 0, 0, 0)
 					components.TextMargin(c, locales.GameLaunchSteamProtonPrefixHint(), textXSRelax, theme.WeightNormal, t.TextMuted, 4, 0, 0, 0)
 				} else {
 					components.TextMargin(c, locales.GameLaunchSteamProtonPrefixNotFound(), theme.TextXS, theme.WeightNormal, t.TextMuted, 4, 0, 0, 0)
@@ -818,7 +818,7 @@ func (h *handlers) wineConfig(c *ui.Context, t *theme.Theme) {
 			}
 			fieldLabel(c, t, label, 0)
 			v := g.WineArgs
-			if better.Input(c, t, "input", &v, better.InputProps{Placeholder: placeholder}).Font(monoFont).Changed() {
+			if better.Input(c, t, "input", &v, better.InputProps{Placeholder: placeholder}).Font(theme.ActiveMonoFont()).Changed() {
 				h.edit(func(pg *models.Game) { pg.WineArgs = v })
 			}
 			if isPlugin {

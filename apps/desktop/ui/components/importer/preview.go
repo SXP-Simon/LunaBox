@@ -300,8 +300,8 @@ func (f *Flow) nameCell(c *ui.Context, t *theme.Theme, r indexed) {
 		v := cand.SearchName
 		in := ui.TextInputBase(c.Key("name"), &v).FillWidth().FontSize(theme.TextSM.Size).FixedLineHeight(theme.TextSM.Line).
 			TextColor(t.TextStrong).Label(cand.SearchName)
-		if theme.UIFont != "" {
-			in.Font(theme.UIFont)
+		if family := theme.ActiveUIFont(); family != "" {
+			in.Font(family)
 		}
 		border := ui.Transparent
 		switch {

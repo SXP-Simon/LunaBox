@@ -369,7 +369,7 @@ func toastDetails(c *ui.Context, t *theme.Theme, details string) {
 			Background(t.Pick(theme.Brand500.Alpha(0.05), theme.Brand400.Alpha(0.05))).
 			Children(func() {
 				Text(c, details, theme.FontStep{Size: 12, Line: 19.5}, theme.WeightNormal, t.Pick(theme.Brand700, theme.Brand300)).
-					Font("Consolas").Selectable()
+					Font(theme.ActiveMonoFont()).Selectable()
 			})
 	})
 }

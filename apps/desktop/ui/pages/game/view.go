@@ -1088,6 +1088,6 @@ func (p *Page) notFound(c *ui.Context, t *theme.Theme) {
 }
 
 func textWidth(c *ui.Context, s string) float32 {
-	w, _ := c.MeasureText(0, ui.Span{Text: s, Font: theme.UIFont, Size: theme.TextXS.Size, Weight: theme.WeightMedium})
+	w, _ := c.MeasureText(0, ui.Span{Text: s, Font: theme.ActiveUIFont(), Size: theme.TextXS.Size, Weight: theme.WeightMedium})
 	return w
 }

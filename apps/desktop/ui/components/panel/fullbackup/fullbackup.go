@@ -76,8 +76,8 @@ func View(c *ui.Context, t *theme.Theme, s *State, p panel.Settings) {
 				ui.Span{Text: locales.SettingsFullDataBackupWarningNote(), Weight: theme.WeightMedium},
 				ui.Span{Text: locales.SettingsFullDataBackupWarningHint()},
 			).FontSize(theme.TextSM.Size).FixedLineHeight(theme.TextSM.Line).FontWeight(theme.WeightNormal).TextColor(warn).Margin(-d, 0, -d, 0)
-			if theme.UIFont != "" {
-				rt.Font(theme.UIFont)
+			if family := theme.ActiveUIFont(); family != "" {
+				rt.Font(family)
 			}
 		})
 		// flex flex-col sm:flex-row gap-3（窗口最窄 960，总是 sm）

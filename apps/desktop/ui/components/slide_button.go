@@ -99,6 +99,6 @@ func SlideButton(c *ui.Context, t *theme.Theme, key string, p SlideButtonProps) 
 
 // textWidth 是一行文字在界面字体下的宽度。
 func textWidth(c *ui.Context, s string, size float32, weight int) float32 {
-	w, _ := c.MeasureText(0, ui.Span{Text: s, Font: theme.UIFont, Size: size, Weight: weight})
+	w, _ := c.MeasureText(0, ui.Span{Text: s, Font: theme.ActiveUIFont(), Size: size, Weight: weight})
 	return w
 }

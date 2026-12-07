@@ -14,6 +14,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"lunabox/desktop/ui/components"
 	"lunabox/desktop/ui/theme"
 )
 
@@ -78,10 +79,15 @@ func jsText(c *ui.Context, s string, color ui.Color, bold bool) ui.Element {
 	if bold {
 		w = theme.WeightBold
 	}
+	family := theme.FontWithOverride(chartFont)
+	if family != chartFont {
+		step := theme.FontStep{Size: jsFontSize, Line: jsLineHeight}
+		return components.TextMarginWithFont(c, s, step, w, color, family, 0, 0, 0, 0).NoWrap()
+	}
 	e := ui.Text(c, s).FontSize(jsFontSize).FixedLineHeight(jsLineHeight).FontWeight(w).TextColor(color).NoWrap().
 		Margin(-2*textNudge, 0, 0, 0)
-	if chartFont != "" {
-		e.Font(chartFont)
+	if family != "" {
+		e.Font(family)
 	}
 	return e
 }
@@ -101,6 +107,7 @@ var textNudge = func() float32 {
 type measureFunc func(s string, bold bool) float32
 
 func jsMeasure(c *ui.Context) measureFunc {
+	family := theme.FontWithOverride(chartFont)
 	return func(s string, bold bool) float32 {
 		if s == "" {
 			return 0
@@ -109,7 +116,7 @@ func jsMeasure(c *ui.Context) measureFunc {
 		if bold {
 			w = theme.WeightBold
 		}
-		width, _ := c.MeasureText(0, ui.Span{Text: s, Font: chartFont, Size: jsFontSize, Weight: w})
+		width, _ := c.MeasureText(0, ui.Span{Text: s, Font: family, Size: jsFontSize, Weight: w})
 		return width
 	}
 }

@@ -122,6 +122,52 @@ func newTestAppWith(t *testing.T, n int, opts Options) (*App, *ui.Tester) {
 	return a, tt
 }
 
+func TestInterfaceFontSelection(t *testing.T) {
+	families := ui.FontFamilies()
+	if len(families) == 0 {
+		t.Skip("no installed font families")
+	}
+	family := families[len(families)/2].Name
+	a, tt := newTestAppWith(t, 0, Options{Route: env.PathSettings})
+	t.Cleanup(func() { theme.SetUIFontOverride("") })
+	tt.SetSize(1280, 1400)
+	tt.Frame()
+
+	click := func(label string) {
+		t.Helper()
+		if err := tt.Click(label); err != nil {
+			t.Fatal(err)
+		}
+		tt.Frame()
+	}
+	defaultLabel := locales.SettingsBasicFontDefault()
+	click(defaultLabel)
+	click(locales.SettingsBasicFontSearch())
+	tt.Type(family)
+	tt.Frame()
+	click(family)
+
+	if got := a.env.Config().UIFontFamily; got != family {
+		t.Fatalf("config font = %q, want %q", got, family)
+	}
+	disk, err := appconf.LoadConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if disk.UIFontFamily != family {
+		t.Fatalf("persisted font = %q, want %q", disk.UIFontFamily, family)
+	}
+	if theme.ActiveUIFont() != family || theme.ActiveMonoFont() != family || theme.FontWithOverride("Arial") != family {
+		t.Fatal("selected font did not reach all font roles")
+	}
+
+	click(family)
+	click(defaultLabel)
+	if a.env.Config().UIFontFamily != "" || theme.ActiveUIFont() != theme.UIFont || theme.FontWithOverride("Arial") != "Arial" {
+		t.Fatal("the default option did not restore the application fonts")
+	}
+}
+
 func TestDefaultRouteIsHome(t *testing.T) {
 	a, tt := newTestAppWith(t, 3, Options{})
 	if got := a.router.Path(); got != env.PathHome {

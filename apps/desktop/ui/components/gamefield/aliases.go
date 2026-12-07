@@ -104,8 +104,8 @@ func aliasInputBox(c *ui.Context, t *theme.Theme, p AliasesProps) ui.Element {
 	in := ui.TextInputBase(c.Key("alias-input"), p.Draft).Padding(6, 12).Radius(999).AutoFocus().
 		FontSize(theme.TextXS.Size).FixedLineHeight(theme.TextXS.Line).TextColor(t.TextStrong).
 		Placeholder(locales.GameEditAliasPlaceholder()).PlaceholderColor(t.FieldPlaceholder()).Label(locales.GameEditAliases())
-	if theme.UIFont != "" {
-		in.Font(theme.UIFont)
+	if family := theme.ActiveUIFont(); family != "" {
+		in.Font(family)
 	}
 	// 输入框自己处理退格的 keydown，只把 keyup 交给 HandleInput。上一次 keyup 时草稿已经为空、这次仍为空，
 	// 说明这次退格没有删掉文字（原版 keydown 时 !aliasDraft），于是删除最后一个别名。

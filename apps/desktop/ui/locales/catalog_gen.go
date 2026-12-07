@@ -12127,6 +12127,62 @@ func (msgs Messages) SettingsBasicLanguageLabel() string {
 	return Catalog.Format(msgs.locale, "settings_basic_languageLabel", nil)
 }
 
+// SettingsBasicFontLabel says "界面字体"
+// in the language the app shows.
+//
+// settings.basic.fontLabel
+func SettingsBasicFontLabel() string { return In(i18n.Locale()).SettingsBasicFontLabel() }
+
+// SettingsBasicFontLabel says "界面字体"
+// in the language of msgs.
+//
+// settings.basic.fontLabel
+func (msgs Messages) SettingsBasicFontLabel() string {
+	return Catalog.Format(msgs.locale, "settings_basic_fontLabel", nil)
+}
+
+// SettingsBasicFontHint says "应用于界面文字、输入框、图表和代码。"
+// in the language the app shows.
+//
+// settings.basic.fontHint
+func SettingsBasicFontHint() string { return In(i18n.Locale()).SettingsBasicFontHint() }
+
+// SettingsBasicFontHint says "应用于界面文字、输入框、图表和代码。"
+// in the language of msgs.
+//
+// settings.basic.fontHint
+func (msgs Messages) SettingsBasicFontHint() string {
+	return Catalog.Format(msgs.locale, "settings_basic_fontHint", nil)
+}
+
+// SettingsBasicFontDefault says "应用默认"
+// in the language the app shows.
+//
+// settings.basic.fontDefault
+func SettingsBasicFontDefault() string { return In(i18n.Locale()).SettingsBasicFontDefault() }
+
+// SettingsBasicFontDefault says "应用默认"
+// in the language of msgs.
+//
+// settings.basic.fontDefault
+func (msgs Messages) SettingsBasicFontDefault() string {
+	return Catalog.Format(msgs.locale, "settings_basic_fontDefault", nil)
+}
+
+// SettingsBasicFontSearch says "搜索字体"
+// in the language the app shows.
+//
+// settings.basic.fontSearch
+func SettingsBasicFontSearch() string { return In(i18n.Locale()).SettingsBasicFontSearch() }
+
+// SettingsBasicFontSearch says "搜索字体"
+// in the language of msgs.
+//
+// settings.basic.fontSearch
+func (msgs Messages) SettingsBasicFontSearch() string {
+	return Catalog.Format(msgs.locale, "settings_basic_fontSearch", nil)
+}
+
 // SettingsBasicZoomLabel says "界面缩放"
 // in the language the app shows.
 //
@@ -25191,6 +25247,34 @@ func NativeSetupWizardThemeDesc() string { return In(i18n.Locale()).NativeSetupW
 // extra:native.setupWizard.themeDesc
 func (msgs Messages) NativeSetupWizardThemeDesc() string {
 	return Catalog.Format(msgs.locale, "native_setupWizard_themeDesc", nil)
+}
+
+// NativeSetupWizardFontDesc says "选择字体即可预览，也可以保留应用默认。"
+// in the language the app shows.
+//
+// extra:native.setupWizard.fontDesc
+func NativeSetupWizardFontDesc() string { return In(i18n.Locale()).NativeSetupWizardFontDesc() }
+
+// NativeSetupWizardFontDesc says "选择字体即可预览，也可以保留应用默认。"
+// in the language of msgs.
+//
+// extra:native.setupWizard.fontDesc
+func (msgs Messages) NativeSetupWizardFontDesc() string {
+	return Catalog.Format(msgs.locale, "native_setupWizard_fontDesc", nil)
+}
+
+// NativeSetupWizardFontSample says "游戏库 · 最近游玩 · 02:35"
+// in the language the app shows.
+//
+// extra:native.setupWizard.fontSample
+func NativeSetupWizardFontSample() string { return In(i18n.Locale()).NativeSetupWizardFontSample() }
+
+// NativeSetupWizardFontSample says "游戏库 · 最近游玩 · 02:35"
+// in the language of msgs.
+//
+// extra:native.setupWizard.fontSample
+func (msgs Messages) NativeSetupWizardFontSample() string {
+	return Catalog.Format(msgs.locale, "native_setupWizard_fontSample", nil)
 }
 
 // NativeSetupWizardTimezoneDesc says "用于正确显示和记录游戏时长。"

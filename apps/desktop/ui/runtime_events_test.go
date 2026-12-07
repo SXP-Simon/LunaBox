@@ -9,6 +9,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"lunabox/backend/appconf"
 	"lunabox/backend/common/vo"
 	"lunabox/backend/service"
 	"lunabox/desktop/host"
@@ -16,6 +17,7 @@ import (
 	"lunabox/desktop/ui/env"
 	"lunabox/desktop/ui/env/envtest"
 	"lunabox/desktop/ui/locales"
+	"lunabox/desktop/ui/theme"
 )
 
 // newEventApp 返回订阅了应用级事件的 App；没有窗口时事件在发出它的 goroutine 上同步处理。
@@ -218,8 +220,8 @@ func TestScheduledDBBackupToast(t *testing.T) {
 	}
 }
 
-// TestSetupWizard：没有时区（第一次打开）时显示初始设置向导，依次是语言、主题、时区与游戏库目录，可以返回上一步；
-// 完成时保存时区与游戏库目录并关闭向导，不退出应用。
+// TestSetupWizard：没有时区（第一次打开）时显示初始设置向导，依次是语言、主题、字体、时区与游戏库目录，可以返回上一步；
+// 完成时保存字体、时区与游戏库目录并关闭向导，不退出应用。
 func TestSetupWizard(t *testing.T) {
 	a, tt, svc := newEventApp(t)
 	if tt.HasText(locales.NativeSetupWizardTitle()) {
@@ -229,6 +231,10 @@ func TestSetupWizard(t *testing.T) {
 	svc.Services.Config.SetQuitHandler(func() { quit <- struct{}{} })
 	svc.Config.TimeZone = ""
 	svc.Config.GameLibraryPath = ""
+	svc.Config.UIFontFamily = ""
+	theme.SetUIFontOverride("")
+	defaultFont := theme.ActiveUIFont()
+	t.Cleanup(func() { theme.SetUIFontOverride("") })
 	tt.Frame()
 	click := func(s string) {
 		t.Helper()
@@ -239,7 +245,7 @@ func TestSetupWizard(t *testing.T) {
 	}
 	expectStep := func(n int, label string) {
 		t.Helper()
-		if !tt.HasText(locales.NativeSetupWizardStep(strconv.Itoa(n), "4")) || !tt.HasText(label) {
+		if !tt.HasText(locales.NativeSetupWizardStep(strconv.Itoa(n), "5")) || !tt.HasText(label) {
 			t.Fatalf("step %d (%q) not shown: %q", n, label, tt.Texts())
 		}
 	}
@@ -252,9 +258,32 @@ func TestSetupWizard(t *testing.T) {
 	expectStep(1, locales.SettingsBasicLanguageLabel())
 	click(locales.NativeSetupWizardNext())
 	click(locales.NativeSetupWizardNext())
-	expectStep(3, locales.SettingsBasicTimezoneLabel())
+	expectStep(3, locales.SettingsBasicFontLabel())
+	if !tt.HasText(locales.NativeSetupWizardFontSample()) {
+		t.Fatal("font preview sample missing")
+	}
+	selectedFont := ""
+	if families := ui.FontFamilies(); len(families) > 0 {
+		selectedFont = families[len(families)/2].Name
+		click(locales.SettingsBasicFontDefault())
+		click(locales.SettingsBasicFontSearch())
+		tt.Type(selectedFont)
+		tt.Frame()
+		click(selectedFont)
+		if svc.Config.UIFontFamily != "" || theme.ActiveUIFont() != defaultFont {
+			t.Fatal("font preference applied before finishing")
+		}
+	}
 	click(locales.NativeSetupWizardNext())
-	expectStep(4, locales.SettingsBasicGameLibraryPath())
+	expectStep(4, locales.SettingsBasicTimezoneLabel())
+	click(locales.CommonBack())
+	expectStep(3, locales.SettingsBasicFontLabel())
+	if selectedFont != "" && !tt.HasText(selectedFont) {
+		t.Fatalf("font selection %q lost after navigating back", selectedFont)
+	}
+	click(locales.NativeSetupWizardNext())
+	click(locales.NativeSetupWizardNext())
+	expectStep(5, locales.SettingsBasicGameLibraryPath())
 
 	library := t.TempDir()
 	click(locales.SettingsBasicGameLibraryPathPlaceholder())
@@ -269,6 +298,18 @@ func TestSetupWizard(t *testing.T) {
 	}
 	if svc.Config.TimeZone != want {
 		t.Fatalf("time_zone = %q, want %q", svc.Config.TimeZone, want)
+	}
+	reloaded, err := appconf.LoadConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantActiveFont := defaultFont
+	if selectedFont != "" {
+		wantActiveFont = selectedFont
+	}
+	if svc.Config.UIFontFamily != selectedFont || reloaded.UIFontFamily != selectedFont || theme.ActiveUIFont() != wantActiveFont {
+		t.Fatalf("font preference not applied and saved: config %q, disk %q, active %q, want %q",
+			svc.Config.UIFontFamily, reloaded.UIFontFamily, theme.ActiveUIFont(), wantActiveFont)
 	}
 	if filepath.Clean(svc.Config.GameLibraryPath) != filepath.Clean(library) {
 		t.Fatalf("game_library_path = %q, want %q", svc.Config.GameLibraryPath, library)
@@ -289,12 +330,13 @@ func TestShowSetupWizard(t *testing.T) {
 	if tt.HasText(locales.NativeSetupWizardTitle()) {
 		t.Fatal("setup wizard shown although time_zone is set")
 	}
+	svc.Config.UIFontFamily = ""
 	a.ShowSetupWizard()
 	tt.Frame()
-	if !tt.HasText(locales.NativeSetupWizardStep("1", "4")) {
+	if !tt.HasText(locales.NativeSetupWizardStep("1", "5")) {
 		t.Fatalf("setup wizard not reopened at the first step: %q", tt.Texts())
 	}
-	for range 3 {
+	for range 4 {
 		if err := tt.Click(locales.NativeSetupWizardNext()); err != nil {
 			t.Fatal(err)
 		}
@@ -306,6 +348,9 @@ func TestShowSetupWizard(t *testing.T) {
 	tt.Frame()
 	if tt.HasText(locales.NativeSetupWizardTitle()) {
 		t.Fatal("setup wizard still shown after finishing")
+	}
+	if svc.Config.UIFontFamily != "" {
+		t.Fatalf("font should remain at the app default, got %q", svc.Config.UIFontFamily)
 	}
 	if svc.Config.TimeZone != "Asia/Shanghai" {
 		t.Fatalf("time_zone = %q, want Asia/Shanghai", svc.Config.TimeZone)

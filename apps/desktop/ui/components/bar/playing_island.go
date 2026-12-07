@@ -417,7 +417,7 @@ func (s *PlayingIsland) titles(c *ui.Context, t *theme.Theme, r *IslandRuntime, 
 			in = contentIn(now, s.switchedAt)
 		}
 		viewport := islandW - islandTitleViewportPad
-		titleW, _ := c.MeasureText(0, ui.Span{Text: r.Game.Name, Font: theme.UIFont, Size: titleFont.Size, Weight: theme.WeightSemibold})
+		titleW, _ := c.MeasureText(0, ui.Span{Text: r.Game.Name, Font: theme.ActiveUIFont(), Size: titleFont.Size, Weight: theme.WeightSemibold})
 		// 原版收起（且不在拖动）时不测量标题，不滚动。
 		marquee := titleW > viewport+1 && (!s.collapsed || s.pressing)
 		title := ui.Box(c.Key("title")).FillWidth().Height(titleFont.Line).ClipX().Opacity(in)

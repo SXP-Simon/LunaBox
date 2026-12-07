@@ -24,19 +24,29 @@ func Text(c *ui.Context, s string, f theme.FontStep, weight int, color ui.Color)
 // MyGo 的行高取 max(行高, 字体升部+降部)，而 CSS 允许行高小于字体高度、让字形上下等量溢出
 // （负的半行距）。这里用对称的负外边距把文字占位压回 CSS 的行高，字形位置与浏览器一致。
 func TextMargin(c *ui.Context, s string, f theme.FontStep, weight int, color ui.Color, top, right, bottom, left float32) ui.Element {
-	d := TextOverflow(s, f, weight)
+	return TextMarginWithFont(c, s, f, weight, color, theme.ActiveUIFont(), top, right, bottom, left)
+}
+
+// MonoText measures and displays text with the active code font.
+func MonoText(c *ui.Context, s string, f theme.FontStep, weight int, color ui.Color) ui.Element {
+	return TextMarginWithFont(c, s, f, weight, color, theme.ActiveMonoFont(), 0, 0, 0, 0)
+}
+
+// TextMarginWithFont measures and displays text with the given font.
+func TextMarginWithFont(c *ui.Context, s string, f theme.FontStep, weight int, color ui.Color, family string, top, right, bottom, left float32) ui.Element {
+	d := LineOverflow(ui.Span{Text: s, Font: family, Size: f.Size, Weight: weight}, f.Line)
 	e := ui.Text(c, s).FontSize(f.Size).FixedLineHeight(f.Line).FontWeight(weight).TextColor(color).
 		Margin(top-d, right, bottom-d, left)
-	if theme.UIFont != "" {
-		e.Font(theme.UIFont)
+	if family != "" {
+		e.Font(family)
 	}
 	return e
 }
 
-// TextOverflow 是用界面字体（theme.UIFont）显示的一段文字的 LineOverflow：Text 与多数 RichText 用它，
+// TextOverflow 是用界面字体（theme.ActiveUIFont()）显示的一段文字的 LineOverflow：Text 与多数 RichText 用它，
 // 量的字体与显示的一致，Windows 上界面字体（雅黑）与默认字体的行高并不相同。
 func TextOverflow(s string, f theme.FontStep, weight int) float32 {
-	return LineOverflow(ui.Span{Text: s, Font: theme.UIFont, Size: f.Size, Weight: weight}, f.Line)
+	return LineOverflow(ui.Span{Text: s, Font: theme.ActiveUIFont(), Size: f.Size, Weight: weight}, f.Line)
 }
 
 // LineOverflow 是字形高出 CSS 行高的一半：把文字占位压回 CSS 行高，后面元素的位置才与浏览器一致。

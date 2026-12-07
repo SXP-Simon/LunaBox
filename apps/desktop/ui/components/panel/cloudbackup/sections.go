@@ -18,9 +18,6 @@ import (
 	"lunabox/desktop/ui/theme"
 )
 
-// monoFont 是 font-mono 在 Windows 的 Chromium 里实际生效的字体（ui-monospace、SFMono-Regular、Menlo、Monaco 都没有）。
-const monoFont = "Consolas"
-
 // oneDriveDocsURL 是 Client ID 提示里的文档链接。
 const oneDriveDocsURL = "https://box.lunarain.top/configuration/onedrive-cloud-backup/"
 
@@ -94,7 +91,7 @@ func textField(c *ui.Context, t *theme.Theme, key, label, value string, ip bette
 		v := value
 		in := better.Input(c, t, "input", &v, ip)
 		if mono {
-			in.Font(monoFont)
+			in.Font(theme.ActiveMonoFont())
 		}
 		if in.Changed() {
 			onChange(v)
@@ -268,8 +265,8 @@ func clientIDHint(c *ui.Context, t *theme.Theme) {
 	d := components.TextOverflow(hintText, theme.TextXS, theme.WeightNormal)
 	rt := ui.RichText(c.Key("client-id-hint")).FontSize(theme.TextXS.Size).FixedLineHeight(theme.TextXS.Line).
 		FontWeight(theme.WeightNormal).TextColor(color).Margin(-d, 0, -d, 0)
-	if theme.UIFont != "" {
-		rt.Font(theme.UIFont)
+	if family := theme.ActiveUIFont(); family != "" {
+		rt.Font(family)
 	}
 	rt.Children(func() {
 		ui.Text(c, locales.SettingsCloudBackupClientIdHint()+" ")
@@ -510,7 +507,7 @@ func (s *State) advancedOptions(c *ui.Context, t *theme.Theme, p panel.Settings)
 				Placeholder: "https://umbra.example.com", // i18n:keep：原版写死的示例地址
 				Label:       locales.SettingsCloudBackupUmbraBaseURL(),
 			})
-			in.Font(monoFont)
+			in.Font(theme.ActiveMonoFont())
 			// handleChange 的 umbra_base_url 分支：作废用户信息，改了地址需要重新授权。
 			if in.Changed() {
 				s.clearProfile()

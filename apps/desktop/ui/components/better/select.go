@@ -1,6 +1,7 @@
 package better
 
 import (
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -18,11 +19,12 @@ type SelectOption struct {
 
 // SelectProps 是 BetterSelect 的属性。
 type SelectProps struct {
-	Value       string
-	Options     []SelectOption
-	Placeholder string // 默认“请选择”（原版硬编码的中文，这里是 native.selectPlaceholder）
-	Disabled    bool
-	OnChange    func(value string)
+	Value             string
+	Options           []SelectOption
+	Placeholder       string // 默认“请选择”（原版硬编码的中文，这里是 native.selectPlaceholder）
+	SearchPlaceholder string // enables an option filter when nonempty
+	Disabled          bool
+	OnChange          func(value string)
 	// Font 是按钮文字的字号（className 的 text-*），默认 text-base。
 	Font theme.FontStep
 	// Style 在默认样式之后调整按钮（buttonClassName，如 h-11 rounded-lg py-0）。
@@ -59,7 +61,11 @@ func Select(c *ui.Context, t *theme.Theme, key string, p SelectProps) {
 		components.Disable(btn, 0.5)
 		*open = false
 	}
-	btn.OnClick(func() { *open = !*open }).Children(func() {
+	query := ui.Local(btn, "query", func() string { return "" })
+	btn.OnClick(func() {
+		*open = !*open
+		*query = ""
+	}).Children(func() {
 		components.Text(c, label, font, theme.WeightNormal, labelColor).SingleLine().Grow(1)
 		ui.Box(c).Absolute().Top(0).Bottom(0).Right(12).Center().Children(func() {
 			components.Icon(c, "chevron-down", 20, t.TextFaint)
@@ -70,6 +76,20 @@ func Select(c *ui.Context, t *theme.Theme, key string, p SelectProps) {
 	ui.PopoverBase(c, btn, open, func(panel ui.Element) {
 		panel.Width(width).Margin(4, 0, 0, 0).Radius(t.PanelRadius(6)).Background(t.PanelBg).Border(t.HL, t.SelectBorder)
 		panel.Children(func() {
+			filtered := p
+			if p.SearchPlaceholder != "" {
+				ui.Column(c.Key("filter")).FillWidth().Padding(6, 6, 2, 6).Children(func() {
+					Input(c, t, "search", query, InputProps{Placeholder: p.SearchPlaceholder, Label: p.SearchPlaceholder})
+				})
+				if q := strings.ToLower(strings.TrimSpace(*query)); q != "" {
+					filtered.Options = nil
+					for _, o := range p.Options {
+						if strings.Contains(strings.ToLower(o.Label), q) {
+							filtered.Options = append(filtered.Options, o)
+						}
+					}
+				}
+			}
 			// max-h-60 overflow-auto：选项多时在列表里滚动，滚动条出现时占用右侧宽度（overflow-auto 不留 gutter）。
 			components.ScrollArea(c, t, "scroll", sb, func(w ui.Element) {
 				w.FillWidth().MaxHeight(240 - 2*t.HL).Radius(max(t.PanelRadius(6)-t.HL, 0))
@@ -79,7 +99,7 @@ func Select(c *ui.Context, t *theme.Theme, key string, p SelectProps) {
 					gutter = t.Gutter()
 				}
 				sc.Children(func() {
-					ui.Column(c).FillWidth().Padding(4, gutter, 4, 0).Children(func() { selectOptions(c, t, p, open) })
+					ui.Column(c).FillWidth().Padding(4, gutter, 4, 0).Children(func() { selectOptions(c, t, filtered, open) })
 				})
 			})
 		})

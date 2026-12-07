@@ -29,7 +29,7 @@ var posterFont = func() string {
 
 // posterOptions 是 PosterOptions。
 type posterOptions struct {
-	title, quote, rangeText, summary         string
+	title, quote, rangeText, summary, font   string
 	showTitles, showCompanies, showDurations bool
 	durationLabels                           map[string]string
 	crops                                    map[string]posterCrop
@@ -65,6 +65,7 @@ type posterScene struct {
 
 // posterShaper 排版海报文字并缓存，同一组输入反复重建场景（改标题、开关）时不重复排版。只在主线程使用。
 type posterShaper struct {
+	font  string
 	cache map[posterShapeKey]*ui.TextLayout
 }
 
@@ -81,7 +82,7 @@ func (s *posterShaper) shape(text string, size float64) *ui.TextLayout {
 	if s.cache == nil || len(s.cache) > 8192 {
 		s.cache = map[posterShapeKey]*ui.TextLayout{}
 	}
-	l := ui.ShapeText(text, ui.Font{Family: posterFont, Size: float32(size)}, 0)
+	l := ui.ShapeText(text, ui.Font{Family: s.font, Size: float32(size)}, 0)
 	s.cache[k] = l
 	return l
 }
@@ -134,6 +135,9 @@ func posterColor(hex string) ui.Color { return ui.Hex(hex) }
 
 // buildPosterScene 排好一张海报：games 是要画的游戏（已按时长排好），images 是加载到的封面。
 func (s *posterShaper) buildPosterScene(games []vo.PosterGame, images map[string]*ui.Bitmap, o posterOptions) *posterScene {
+	if s.font != o.font {
+		s.font, s.cache = o.font, nil
+	}
 	sc := &posterScene{tiles: buildPosterLayout(games, o.seed), brand: assets.AppIcon(true)}
 	if len(games) > 0 {
 		sc.background = images[games[0].GameID]

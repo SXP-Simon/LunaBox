@@ -20,9 +20,6 @@ import (
 // processDetectionTimeoutSeconds 对应 PROCESS_DETECTION_TIMEOUT_SECONDS。
 var processDetectionTimeoutSeconds = []int{60, 120, 180, 300, 600}
 
-// monoFont 是 font-mono 在 Windows 上实际生效的字体（ui-monospace、SFMono-Regular、Menlo、Monaco 都没有）。
-const monoFont = "Consolas"
-
 // State 是面板跨帧保留的状态，由设置页持有。
 type State struct {
 	// goos 与 muteSupported 对应 store 的 platformGOOS、backgroundProcessMuteSupported（GetGOOS、
@@ -284,7 +281,7 @@ func (s *State) pathInput(c *ui.Context, t *theme.Theme, p panel.Settings, key s
 		in := better.ActionInput(c, t, "input", &v, better.InputProps{Placeholder: f.holder()},
 			better.InputAction{Icon: "file-search-outline", Label: locales.SettingsGameSelectBtn(), OnClick: func() { s.selectPath(p, f) }})
 		if f.mono {
-			in.Font(monoFont)
+			in.Font(theme.ActiveMonoFont())
 		}
 		if in.Changed() {
 			p.Change(func(cfg *appconf.AppConfig) { f.set(cfg, v) })
@@ -318,7 +315,7 @@ func textInput(c *ui.Context, t *theme.Theme, key, label, placeholder, hint, val
 	ui.Column(c.Key(key)).FillWidth().Gap(8).Children(func() {
 		panel.FieldLabel(c, t, label)
 		v := value
-		if better.Input(c, t, "input", &v, better.InputProps{Placeholder: placeholder}).Font(monoFont).Changed() {
+		if better.Input(c, t, "input", &v, better.InputProps{Placeholder: placeholder}).Font(theme.ActiveMonoFont()).Changed() {
 			onChange(v)
 		}
 		panel.FieldHint(c, t, hint)

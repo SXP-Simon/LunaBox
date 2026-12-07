@@ -126,8 +126,8 @@ func passwordInput(c *ui.Context, t *theme.Theme, key string, value *string, lab
 		FontSize(theme.TextBase.Size).FixedLineHeight(theme.TextBase.Line).TextColor(t.TextStrong).
 		Background(fieldBg).Border(t.HL, fieldBorder).
 		Placeholder(placeholder).Label(label).Shadow(0, 1, 2, 0, ui.RGBA(0, 0, 0, 0.05))
-	if theme.UIFont != "" {
-		in.Font(theme.UIFont)
+	if family := theme.ActiveUIFont(); family != "" {
+		in.Font(family)
 	}
 	if first {
 		in.Padding(8, 40, 8, 12).AutoFocus()

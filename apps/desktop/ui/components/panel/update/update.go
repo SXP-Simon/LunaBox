@@ -30,9 +30,6 @@ var (
 	accent900 = ui.Hex("#1e3a8a")
 )
 
-// monoFont 是 font-mono 在 Windows 的 Chromium 里实际生效的字体（ui-monospace、SFMono-Regular、Menlo、Monaco 都没有）。
-const monoFont = "Consolas"
-
 // updateAPI 是面板用到的 UpdateService 方法（测试里替换联网的检查）。
 type updateAPI interface {
 	CheckForUpdates() (*service.UpdateCheckResult, error)
@@ -198,7 +195,7 @@ func newVersionHint(c *ui.Context, t *theme.Theme, latest string) ui.Element {
 		components.Icon(c, "update", 20, t.Pick(accent600, accent400))
 		ui.Row(c).Grow(1).Basis(0).MinWidth(0).Gap(8).Children(func() {
 			components.Text(c, locales.SettingsUpdateNewVersion(), theme.TextSM, theme.WeightMedium, fg).NoWrap()
-			components.Text(c, "v"+latest, theme.TextSM, theme.WeightSemibold, fg).Font(monoFont).NoWrap()
+			components.MonoText(c, "v"+latest, theme.TextSM, theme.WeightSemibold, fg).NoWrap()
 		})
 		components.Icon(c, "chevron-right", 18, t.Pick(accent500, accent400))
 	})
@@ -215,7 +212,7 @@ func upToDate(c *ui.Context, t *theme.Theme, current string) {
 		components.Icon(c, "check-circle", 20, t.Pick(theme.Green600, theme.Green400))
 		ui.Row(c).Shrink(1).MinWidth(0).Gap(8).Children(func() {
 			components.Text(c, locales.SettingsUpdateUpToDate(), theme.TextSM, theme.WeightMedium, fg).NoWrap()
-			components.Text(c, current, theme.TextSM, theme.WeightNormal, fg).Font(monoFont).NoWrap()
+			components.MonoText(c, current, theme.TextSM, theme.WeightNormal, fg).NoWrap()
 		})
 	})
 }

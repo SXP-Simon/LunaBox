@@ -84,23 +84,23 @@ type App struct {
 	perf  *perf.Perf
 	bench *perf.Bench
 
-	router     *ui.Router
-	sidebar    bar.Sidebar
-	launcher   *launch.Launcher // 运行状态（store 的 gameRuntimes），与首页、详情页共用
-	playing    bar.PlayingIsland
-	home       *home.Page
-	library    *library.Page
-	detail     *game.Page
+	router      *ui.Router
+	sidebar     bar.Sidebar
+	launcher    *launch.Launcher // 运行状态（store 的 gameRuntimes），与首页、详情页共用
+	playing     bar.PlayingIsland
+	home        *home.Page
+	library     *library.Page
+	detail      *game.Page
 	categories  *categories.Page
 	category    *category.Page
 	pluginsPage *plugins.Page
 	settings    *settings.Page
-	downloads  *downloads.Page
-	stats      *stats.Page
-	dragDrop   *importer.DragDrop // 根布局的拖放导入（DragDropImportModal）
-	location   string             // 上一次构建时的路由位置，变化时详情页、收藏页重新加载
-	scale      float64            // 窗口所在显示器的缩放比例
-	maximised  bool
+	downloads   *downloads.Page
+	stats       *stats.Page
+	dragDrop    *importer.DragDrop // 根布局的拖放导入（DragDropImportModal）
+	location    string             // 上一次构建时的路由位置，变化时详情页、收藏页重新加载
+	scale       float64            // 窗口所在显示器的缩放比例
+	maximised   bool
 
 	showHUD bool
 	hudOn   atomic.Bool
@@ -145,6 +145,11 @@ func New(list Backend, svc *api.Services, opts Options) *App {
 	e := &env.Env{Backend: list, Svc: svc, Router: router, Covers: cc, Storage: env.NewStorage(list.DataDir()),
 		Theme: theme.New(true, 1)}
 	cfg := list.Config()
+	if current := e.Config(); current != nil {
+		theme.SetUIFontOverride(current.UIFontFamily)
+	} else {
+		theme.SetUIFontOverride("")
+	}
 	p := perf.New()
 	lib := library.New(e)
 	cat := category.New(e)
@@ -171,11 +176,11 @@ func New(list Backend, svc *api.Services, opts Options) *App {
 		category:    cat,
 		pluginsPage: plugins.New(e),
 		settings:    settings.New(e),
-		downloads:  downloads.New(e, refreshLists),
-		stats:      stats.New(e),
-		dragDrop:   importer.NewDragDrop(e),
-		scale:      1,
-		showHUD:    opts.HUD,
+		downloads:   downloads.New(e, refreshLists),
+		stats:       stats.New(e),
+		dragDrop:    importer.NewDragDrop(e),
+		scale:       1,
+		showHUD:     opts.HUD,
 
 		downloadStatus: map[string]service.DownloadStatus{},
 	}
@@ -184,6 +189,9 @@ func New(list Backend, svc *api.Services, opts Options) *App {
 	}
 	e.ConfigSaved = func(prev, next appconf.AppConfig) {
 		applyConfig(prev, next)
+		if a.plugins != nil && next.UIFontFamily != prev.UIFontFamily {
+			a.plugins.InvalidateWindows()
+		}
 		if opts.ConfigSaved != nil {
 			opts.ConfigSaved(prev, next)
 		}
@@ -224,6 +232,9 @@ func sidebarWidth(cfg *appconf.AppConfig) int {
 // applyConfig 让保存后的配置立即生效，对应原版 App.tsx 的 i18n.changeLanguage 与 useAppTheme。
 // 缩放（window_zoom_factor）不用在这里处理：View 每帧按配置调用 SetZoom（见 zoom）。
 func applyConfig(prev, next appconf.AppConfig) {
+	if next.UIFontFamily != prev.UIFontFamily {
+		theme.SetUIFontOverride(next.UIFontFamily)
+	}
 	if next.Language != prev.Language {
 		env.ApplyLanguage(next.Language)
 	}

@@ -100,8 +100,8 @@ func tagInput(c *ui.Context, t *theme.Theme, p GameTagsProps) {
 	in := ui.TextInputBase(c.Key("tag-input"), &ed.Input).Width(128).Padding(6, 12).Radius(999).AutoFocus().
 		FontSize(theme.TextXS.Size).FixedLineHeight(theme.TextXS.Line).TextColor(t.TextStrong).
 		Placeholder(locales.TagsInputPlaceholder()).PlaceholderColor(t.FieldPlaceholder()).Label(locales.TagsInputPlaceholder())
-	if theme.UIFont != "" {
-		in.Font(theme.UIFont)
+	if family := theme.ActiveUIFont(); family != "" {
+		in.Font(family)
 	}
 	focused := in.Focused()
 	if focused {

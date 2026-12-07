@@ -123,7 +123,7 @@ func (l *Launcher) steamModalOptions(c *ui.Context, t *theme.Theme, busy bool) {
 		ui.Column(c.Key("launch-options")).Gap(8).Children(func() {
 			fieldLabel(c, t, locales.GameLaunchSteamLaunchOptions(), 0)
 			v := f.launchOptions
-			in := better.Input(c, t, "input", &v, better.InputProps{Placeholder: locales.GameLaunchSteamLaunchOptionsPlaceholder(), Disabled: busy}).Font(monoFont)
+			in := better.Input(c, t, "input", &v, better.InputProps{Placeholder: locales.GameLaunchSteamLaunchOptionsPlaceholder(), Disabled: busy}).Font(theme.ActiveMonoFont())
 			if in.Changed() {
 				f.launchOptions = v
 			}

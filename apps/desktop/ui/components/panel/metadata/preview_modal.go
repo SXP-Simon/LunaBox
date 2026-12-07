@@ -25,9 +25,6 @@ var (
 	gray900 = ui.Hex("#111827")
 )
 
-// monoFont 是 font-mono 在 Windows 的 Chromium 里实际生效的字体（ui-monospace、SFMono-Regular、Menlo、Monaco 都没有）。
-const monoFont = "Consolas"
-
 // enrichmentReasonText 对应 enrichmentReasonTranslationKeys：未知的原因显示 no_mapping。
 func enrichmentReasonText(reason string) string {
 	switch reason {
@@ -198,6 +195,6 @@ func sourceBadge(c *ui.Context, t *theme.Theme, s service.GameIDEnrichmentSource
 	}
 	ui.Row(c).Gap(4).Padding(4, 8).Radius(999).AlignItems(ui.Center).Background(bg).MinWidth(0).Children(func() {
 		components.Text(c, previewSourceLabel(s.SourceType), theme.TextXS, theme.WeightNormal, fg).NoWrap()
-		components.Text(c, s.SourceID, theme.TextXS, theme.WeightNormal, fg).Font(monoFont).NoWrap()
+		components.MonoText(c, s.SourceID, theme.TextXS, theme.WeightNormal, fg).NoWrap()
 	})
 }

@@ -46,6 +46,8 @@ type State struct {
 	applying       bool
 	libGen         int // 最近一次预览请求的编号，丢弃过期结果
 
+	fontPicker FontPicker
+
 	toasts []env.Notice // 后台结果里待显示的提示（回调拿不到 Context），下一次构建时显示
 }
 
@@ -82,6 +84,12 @@ func View(c *ui.Context, t *theme.Theme, s *State, p panel.Settings) {
 			Value:    cfg.Language,
 			Options:  LanguageOptions(),
 			OnChange: func(v string) { p.Change(func(cfg *appconf.AppConfig) { cfg.Language = v }) },
+		})
+	})
+
+	panel.Field(c, t, "ui-font", locales.SettingsBasicFontLabel(), locales.SettingsBasicFontHint(), func() {
+		s.fontPicker.View(c, t, p.Env, cfg.UIFontFamily, func(family string) {
+			p.PatchLive(func(cfg *appconf.AppConfig) { cfg.UIFontFamily = family })
 		})
 	})
 

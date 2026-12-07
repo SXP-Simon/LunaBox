@@ -53,8 +53,8 @@ func Tags(c *ui.Context, t *theme.Theme, key string, p TagsProps) {
 			FontSize(theme.TextSM.Size).FixedLineHeight(theme.TextSM.Line).TextColor(t.TextStrong).
 			Placeholder(locales.TagsInputPlaceholder()).PlaceholderColor(t.FieldPlaceholder()).
 			Label(locales.TagsInputPlaceholder())
-		if theme.UIFont != "" {
-			in.Font(theme.UIFont)
+		if family := theme.ActiveUIFont(); family != "" {
+			in.Font(family)
 		}
 		if in.Changed() && p.OnInput != nil {
 			p.OnInput(*p.Input)

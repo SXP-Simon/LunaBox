@@ -73,9 +73,9 @@ type cropDrag struct {
 }
 
 type mosaicSceneKey struct {
-	title, quote, rangeText, summary, units  string
-	showTitles, showCompanies, showDurations bool
-	limit, seed, imageVer, cropVer, count    int
+	title, quote, rangeText, summary, units, font string
+	showTitles, showCompanies, showDurations      bool
+	limit, seed, imageVer, cropVer, count         int
 }
 
 // openMosaic 对应 MosaicPosterPanel 挂载：标题与配文取默认文案，开关全开，显示全部游戏，然后加载。
@@ -236,7 +236,7 @@ func (p *Page) posterOptions(selected []vo.PosterGame) posterOptions {
 		labels[g.GameID] = durationCompact(g.TotalDuration)
 	}
 	return posterOptions{
-		title: m.title, quote: m.quote,
+		title: m.title, quote: m.quote, font: theme.FontWithOverride(posterFont),
 		rangeText:  start + " — " + end,
 		summary:    locales.StatsTemplateExportMosaicSummary(strconv.Itoa(len(selected)), durationCompact(total)),
 		showTitles: m.showTitles, showCompanies: m.showCompanies, showDurations: m.showDurations,
@@ -250,7 +250,7 @@ func (p *Page) previewScene() *posterScene {
 	selected := m.selectedGames()
 	o := p.posterOptions(selected)
 	key := mosaicSceneKey{
-		title: o.title, quote: o.quote, rangeText: o.rangeText, summary: o.summary,
+		title: o.title, quote: o.quote, rangeText: o.rangeText, summary: o.summary, font: o.font,
 		units:      locales.CommonDurationHoursShort() + locales.CommonDurationMinutesShort(),
 		showTitles: o.showTitles, showCompanies: o.showCompanies, showDurations: o.showDurations,
 		limit: m.limit, seed: m.seed, imageVer: m.imageVer, cropVer: m.cropVer, count: len(m.games),
@@ -465,8 +465,8 @@ func (p *Page) mosaicInput(c *ui.Context, t *theme.Theme, key, label string, val
 		in := ui.TextInputBase(c.Key("input"), value).FillWidth().Padding(8, 12).Radius(t.ControlRadius(8)).Label(label).
 			FontSize(theme.TextSM.Size).FixedLineHeight(theme.TextSM.Line).TextColor(t.Pick(theme.Brand900, theme.White)).
 			Background(t.Themed("inputBg", t.InputBg, t.Pick(theme.White, theme.Brand900))).Border(t.HL, t.Themed("inputBorder", t.InputBorder, t.Pick(theme.Brand300, theme.Brand600)))
-		if theme.UIFont != "" {
-			in.Font(theme.UIFont)
+		if family := theme.ActiveUIFont(); family != "" {
+			in.Font(family)
 		}
 		if in.Focused() {
 			in.Shadow(0, 0, 0, 2, t.FieldFocus())
@@ -678,7 +678,7 @@ func (p *Page) posterEditor(c *ui.Context, t *theme.Theme, sc *posterScene) {
 					pt.Fill(ui.Rect{X: cx - 8, Y: r.Y + r.H/2 - 8, W: 16, H: 16}, theme.Neutral600, 8)
 				})
 			})
-			components.Text(c, strconv.FormatFloat(crop.zoom, 'f', 2, 64)+"×", theme.TextXS, theme.WeightNormal, fg).NoWrap().Font(monoFont)
+			components.MonoText(c, strconv.FormatFloat(crop.zoom, 'f', 2, 64)+"×", theme.TextXS, theme.WeightNormal, fg).NoWrap()
 			editorButton(c, t, "reset", locales.StatsTemplateExportMosaicResetCrop(), theme.TextXS, 8, fg).OnClick(func() {
 				if !x.exporting {
 					m.setCrop(id, defaultCrop)

@@ -238,8 +238,8 @@ func categoryInput(c *ui.Context, t *theme.Theme, key string, value *string, pla
 			FontSize(theme.TextSM.Size).FixedLineHeight(theme.TextSM.Line).TextColor(t.TextStrong).
 			Background(t.Themed("inputBg", t.InputBg, t.Pick(theme.White, theme.Brand900))).Border(t.HL, t.Themed("inputBorder", t.InputBorder, t.Pick(theme.Brand200, theme.Brand700))).
 			Placeholder(placeholder).Label(placeholder)
-		if theme.UIFont != "" {
-			in.Font(theme.UIFont)
+		if family := theme.ActiveUIFont(); family != "" {
+			in.Font(family)
 		}
 		extra()
 	})
@@ -320,7 +320,7 @@ func categoryRow(c *ui.Context, t *theme.Theme, cat vo.CategoryVO, selected bool
 	row.Background(bg).Transition(theme.ColorsTransition(150 * time.Millisecond)).OnClick(onToggle).Children(func() {
 		ui.Box(c).Width(32).Center().Shrink(0).Children(func() {
 			if e := strings.TrimSpace(cat.Emoji); e != "" {
-				ui.Text(c, e).Font("Segoe UI Emoji").FontSize(24).FixedLineHeight(24).NoWrap()
+				ui.Text(c, e).Font(theme.FontWithOverride("Segoe UI Emoji")).FontSize(24).FixedLineHeight(24).NoWrap()
 			} else {
 				icon := "folder-outline"
 				if cat.IsSystem {

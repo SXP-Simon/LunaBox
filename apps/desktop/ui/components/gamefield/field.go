@@ -65,8 +65,8 @@ func ActionInput(c *ui.Context, t *theme.Theme, key string, value *string, p Act
 		in = ui.TextInputBase(c.Key("input"), value).Grow(1).Basis(0).MinWidth(0).Padding(8, 12).
 			FontSize(theme.TextBase.Size).FixedLineHeight(theme.TextBase.Line).TextColor(t.TextStrong).
 			Placeholder(p.Placeholder).PlaceholderColor(t.FieldPlaceholder())
-		if theme.UIFont != "" {
-			in.Font(theme.UIFont)
+		if family := theme.ActiveUIFont(); family != "" {
+			in.Font(family)
 		}
 		label := p.Label
 		if label == "" {

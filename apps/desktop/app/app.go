@@ -23,6 +23,7 @@ import (
 	"lunabox/desktop/ui/covers"
 	"lunabox/desktop/ui/env"
 	"lunabox/desktop/ui/pages/startup"
+	uitheme "lunabox/desktop/ui/theme"
 )
 
 // 主窗口的最小尺寸（DIP）。
@@ -199,8 +200,9 @@ func (a *app) onRestoreProgress(p service.RestoreProgress) {
 		}()
 	}
 	// 与 Open 在同一个 goroutine 上，配置已经读好（全量恢复在恢复设置后换成备份里的配置）。
-	lang, theme := a.core.Config.Language, a.core.Config.Theme
+	lang, theme, font := a.core.Config.Language, a.core.Config.Theme, a.core.Config.UIFontFamily
 	mygo.RunOnMain(func() {
+		uitheme.SetUIFontOverride(font)
 		if a.restoreWin != nil {
 			a.restoreWin.Update(func() { a.restorePage.Restore = &p })
 			return

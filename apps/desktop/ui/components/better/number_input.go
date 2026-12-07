@@ -134,8 +134,8 @@ func NumberInput(c *ui.Context, t *theme.Theme, key string, value int, p NumberI
 			in = ui.TextInputBase(c.Key("input"), &draft).Grow(1).Basis(0).MinWidth(0).Padding(0, padX).
 				FontSize(theme.TextSM.Size).FixedLineHeight(theme.TextSM.Line).FontWeight(theme.WeightMedium).
 				TextColor(t.TextStrong)
-			if theme.UIFont != "" {
-				in.Font(theme.UIFont)
+			if family := theme.ActiveUIFont(); family != "" {
+				in.Font(family)
 			}
 			if p.Label != "" {
 				in.Label(p.Label)

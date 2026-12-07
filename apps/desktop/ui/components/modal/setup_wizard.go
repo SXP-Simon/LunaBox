@@ -24,6 +24,7 @@ const defaultTimeZone = "Asia/Shanghai"
 const (
 	setupStepLanguage = iota
 	setupStepTheme
+	setupStepFont
 	setupStepTimezone
 	setupStepLibrary
 	setupStepCount
@@ -42,11 +43,13 @@ var setupSelectDirectory = func(e *env.Env, title string) (string, error) {
 
 // SetupWizard 是初始设置向导的状态，由根布局持有。取代原版第一次打开时只弹出的 TimezoneSelectModal。
 type SetupWizard struct {
-	step     int
-	started  bool // 已从配置取出时区、游戏库目录的初始值
-	timezone string
-	library  string
-	busy     bool // 正在选择文件夹或保存
+	step       int
+	started    bool // 已读入向导的初始值
+	font       string
+	fontPicker basic.FontPicker
+	timezone   string
+	library    string
+	busy       bool // 正在选择文件夹或保存
 }
 
 // Step 是当前步骤（从 0 开始，测试用）。
@@ -62,8 +65,7 @@ type SetupWizardProps struct {
 }
 
 // SetupWizardView 是第一次打开时的初始设置向导：盖住顶栏下方的侧边栏与内容区，左边是启动窗那样的图标区，右边依次设置
-// 语言、主题、时区与游戏库目录。语言与主题选了立即保存并生效，向导本身随之换语言与配色；时区与游戏库目录在最后一步
-// 一起保存，时区保存后数据库立即改用它，不用重启。没有关闭方式，只能走完。要在页面最后构建，浮层才会盖住页面内容。
+// 语言、主题、界面字体、时区与游戏库目录。语言与主题立即生效，字体可先预览。完成时保存字体、时区与游戏库目录。
 func SetupWizardView(c *ui.Context, t *theme.Theme, m *SetupWizard, p SetupWizardProps) {
 	e := p.Env
 	cfg := e.Config()
@@ -76,6 +78,7 @@ func SetupWizardView(c *ui.Context, t *theme.Theme, m *SetupWizard, p SetupWizar
 		if m.timezone == "" {
 			m.timezone = defaultTimeZone
 		}
+		m.font = cfg.UIFontFamily
 		m.library = cfg.GameLibraryPath
 	}
 	// 盖住顶栏下方的整个区域（侧边栏与内容区），排版同启动窗：左边是图标区，右边是当前这一步。
@@ -119,6 +122,14 @@ func (m *SetupWizard) stepContent(c *ui.Context, t *theme.Theme, p SetupWizardPr
 			Value:    cfg.Theme,
 			Options:  basic.ThemeOptions(),
 			OnChange: func(v string) { setupPatch(e, func(cfg *appconf.AppConfig) { cfg.Theme = v }) },
+		})
+	case setupStepFont:
+		setupStepHeader(c, t, "text-box-search-outline", locales.SettingsBasicFontLabel(), locales.NativeSetupWizardFontDesc())
+		m.fontPicker.View(c, t, e, m.font, func(family string) { m.font = family })
+		ui.Box(c.Key("font-preview")).FillWidth().Margin(8, 0, 0, 0).Padding(8, 12).
+			Background(t.CardBg).Border(t.HL, t.SelectBorder).Radius(t.ControlRadius(6)).Children(func() {
+			components.TextMarginWithFont(c, locales.NativeSetupWizardFontSample(), theme.TextLG, theme.WeightNormal,
+				t.TextStrong, theme.PreviewUIFont(m.font), 0, 0, 0, 0)
 		})
 	case setupStepTimezone:
 		setupStepHeader(c, t, "earth", locales.SettingsBasicTimezoneLabel(), locales.NativeSetupWizardTimezoneDesc())
@@ -193,14 +204,13 @@ func (m *SetupWizard) libraryInput(c *ui.Context, t *theme.Theme, e *env.Env, on
 	}
 }
 
-// finish 保存游戏库目录（填了且有变化时，不改写已有游戏的路径）与时区，成功后调用 onDone。保存时区后配置里有了
-// time_zone，向导随之关闭。
+// finish 保存游戏库目录（填了且有变化时，不改写已有游戏的路径）、时区与字体，成功后关闭向导。
 func (m *SetupWizard) finish(e *env.Env, onDone func()) {
 	if m.busy {
 		return
 	}
 	m.busy = true
-	tz, library := m.timezone, strings.TrimSpace(m.library)
+	tz, font, library := m.timezone, m.font, strings.TrimSpace(m.library)
 	current := ""
 	if cfg := e.Config(); cfg != nil {
 		current = strings.TrimSpace(cfg.GameLibraryPath)
@@ -217,8 +227,11 @@ func (m *SetupWizard) finish(e *env.Env, onDone func()) {
 				e.Notify(env.Error(locales.SettingsBasicLibraryChangeApplyFailed()))
 				return
 			}
-			if err := e.PatchConfig(func(cfg *appconf.AppConfig) { cfg.TimeZone = tz }); err != nil {
-				log.Printf("setup wizard: failed to save time zone: %v", err)
+			if err := e.PatchConfig(func(cfg *appconf.AppConfig) {
+				cfg.TimeZone = tz
+				cfg.UIFontFamily = font
+			}); err != nil {
+				log.Printf("setup wizard: failed to save time zone and font: %v", err)
 				e.Notify(env.Error(locales.NativeSettingsSaveFailed()))
 				return
 			}
@@ -239,7 +252,7 @@ func setupPatch(e *env.Env, fn func(cfg *appconf.AppConfig)) {
 	}
 }
 
-// setupProgress 是步骤条：每步一段 h-1 rounded-full，已到达的是 neutral-600 dark:neutral-400，下面是“第 n 步，共 4 步”。
+// setupProgress 是步骤条：每步一段 h-1 rounded-full，已到达的是 neutral-600 dark:neutral-400，下面显示当前步骤和总步数。
 func setupProgress(c *ui.Context, t *theme.Theme, step int) {
 	ui.Column(c.Key("progress")).FillWidth().Gap(8).Children(func() {
 		ui.Row(c.Key("bars")).FillWidth().Gap(6).Children(func() {

@@ -49,6 +49,11 @@ func (p *Page) View(c *ui.Context) {
 		scale = 1
 	}
 	t := theme.New(c.Theme().Dark, scale)
+	if family := theme.ActiveUIFont(); family != "" {
+		mt := *c.Theme()
+		mt.Font = family
+		c.SetTheme(&mt)
+	}
 	msg := p.Message
 	if msg == "" {
 		msg = locales.StartupUnknownError()
@@ -122,7 +127,7 @@ func restoreBox(c *ui.Context, t *theme.Theme, pr service.RestoreProgress) {
 					SingleLine().Shrink(1).MinWidth(0)
 				if known {
 					components.Text(c, strconv.Itoa(percent)+"%", theme.TextXS, theme.WeightMedium, t.Pick(theme.Brand800, theme.Brand100)).
-						Font("Consolas").NoWrap().Shrink(0)
+						Font(theme.ActiveMonoFont()).NoWrap().Shrink(0)
 				}
 			})
 			// 每个阶段一条进度条（按阶段区分元素），换阶段时从头开始，不会从上一阶段的 100% 倒退回去；
@@ -172,7 +177,7 @@ func (p *Page) errorBox(c *ui.Context, t *theme.Theme, msg string) {
 		components.ScrollArea(c, t, "startup-error", &p.scroll, func(w ui.Element) { w.FillWidth().Grow(1).Basis(0).MinHeight(0) }, func(sc ui.Element) {
 			sc.Padding(14, 16+t.Gutter(), 14, 16).Children(func() {
 				components.Text(c, msg, textError, theme.WeightNormal, t.Pick(theme.Error700, theme.Error300)).
-					FillWidth().Font("Consolas").Selectable()
+					FillWidth().Font(theme.ActiveMonoFont()).Selectable()
 			})
 		})
 	})

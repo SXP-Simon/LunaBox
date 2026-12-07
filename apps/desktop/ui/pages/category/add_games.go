@@ -149,8 +149,8 @@ func (p *Page) candidateSearch(c *ui.Context, t *theme.Theme) {
 			FontSize(theme.TextSM.Size).FixedLineHeight(theme.TextSM.Line).TextColor(t.TextStrong).
 			Background(t.Themed("inputBg", t.InputBg, t.Pick(theme.White, theme.Brand900))).Border(t.HL, t.Themed("inputBorder", t.InputBorder, t.Pick(theme.Brand200, theme.Brand700))).
 			Placeholder(locales.LibrarySearchPlaceholder()).Label(locales.LibrarySearchPlaceholder())
-		if theme.UIFont != "" {
-			in.Font(theme.UIFont)
+		if family := theme.ActiveUIFont(); family != "" {
+			in.Font(family)
 		}
 		if in.Changed() {
 			m.editedAt = c.Now()

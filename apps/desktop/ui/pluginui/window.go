@@ -21,6 +21,15 @@ func (w *pluginWindow) close() {
 	}
 }
 
+// InvalidateWindows refreshes detached plugin windows when app-wide styles change.
+func (m *Manager) InvalidateWindows() {
+	for _, w := range m.windows {
+		if w.win != nil {
+			w.win.Invalidate()
+		}
+	}
+}
+
 func (m *Manager) handleWindowCommand(cmd plugin.WindowCommand) {
 	switch cmd.Action {
 	case "main.show", "main.focus", "main.minimize":

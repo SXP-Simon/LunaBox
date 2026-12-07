@@ -149,7 +149,7 @@ func tagRow(c *ui.Context, t *theme.Theme, i int, name string, pct float64, mute
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Justify(ui.SpaceBetween).Margin(0, 0, 4, 0).Children(func() {
 				components.Text(c, name, theme.TextSM, theme.WeightMedium, t.TextStrong).SingleLine().Shrink(1).MinWidth(0)
 				components.Text(c, fmt.Sprintf("%.1f%%", pct), theme.TextXS, theme.WeightNormal, muted).
-					Font(monoFont).NoWrap().Shrink(0)
+					Font(theme.ActiveMonoFont()).NoWrap().Shrink(0)
 			})
 			// h-1.5 rounded-full bg-brand-100 dark:bg-brand-700 overflow-hidden，里面 transition-all 的色条
 			ui.Box(c).Height(6).Radius(3).Clip().Background(t.Pick(theme.Brand100, theme.Brand700)).Children(func() {
@@ -160,6 +160,3 @@ func tagRow(c *ui.Context, t *theme.Theme, i int, name string, pct float64, mute
 		})
 	})
 }
-
-// monoFont 是 font-mono 在 Windows 的 Chromium 里实际生效的字体（ui-monospace、SFMono-Regular、Menlo、Monaco 都没有）。
-const monoFont = "Consolas"

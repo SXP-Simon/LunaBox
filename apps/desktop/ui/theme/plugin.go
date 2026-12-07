@@ -12,10 +12,11 @@ import (
 )
 
 var (
-	pluginFontMu     sync.Mutex
-	registeredFonts  = map[string]bool{}
-	PluginUIFont     string
-	PluginMonoFont   string
+	pluginFontMu    sync.Mutex
+	uiFontOverride  string
+	registeredFonts = map[string]bool{}
+	PluginUIFont    string
+	PluginMonoFont  string
 )
 
 // ApplyPluginOverrides 按插件注册顺序将色板覆盖叠加到当前帧的 *Theme 上。
@@ -164,26 +165,48 @@ func SyncPluginFonts(fonts []plugin.FontRegistration) {
 	PluginMonoFont = monoFont
 }
 
-// ActiveUIFont 返回当前生效的界面字体（插件覆盖优先，回退到系统 UIFont）。
-func ActiveUIFont() string {
+// SetUIFontOverride sets the preferred font for application text.
+func SetUIFontOverride(family string) {
 	pluginFontMu.Lock()
-	f := PluginUIFont
+	uiFontOverride = family
 	pluginFontMu.Unlock()
-	if f != "" {
-		return f
-	}
-	return UIFont
 }
 
-// ActiveMonoFont 返回当前生效的等宽字体。
+// ActiveUIFont returns the user preference, plugin UI font, or system font.
+func ActiveUIFont() string {
+	pluginFontMu.Lock()
+	defer pluginFontMu.Unlock()
+	return firstFont(uiFontOverride, PluginUIFont, UIFont)
+}
+
+// PreviewUIFont resolves a draft font independently of the saved override.
+func PreviewUIFont(family string) string {
+	pluginFontMu.Lock()
+	defer pluginFontMu.Unlock()
+	return firstFont(family, PluginUIFont, UIFont, "system-ui")
+}
+
+// ActiveMonoFont returns the font for code, paths and diagnostics.
 func ActiveMonoFont() string {
 	pluginFontMu.Lock()
-	f := PluginMonoFont
-	pluginFontMu.Unlock()
-	if f != "" {
-		return f
+	defer pluginFontMu.Unlock()
+	return firstFont(uiFontOverride, PluginMonoFont, "Consolas")
+}
+
+// FontWithOverride applies the user preference to a component with its own default.
+func FontWithOverride(fallback string) string {
+	pluginFontMu.Lock()
+	defer pluginFontMu.Unlock()
+	return firstFont(uiFontOverride, fallback)
+}
+
+func firstFont(families ...string) string {
+	for _, family := range families {
+		if family != "" {
+			return family
+		}
 	}
-	return "Consolas"
+	return ""
 }
 
 func parsePluginColor(raw string) (ui.Color, bool) {

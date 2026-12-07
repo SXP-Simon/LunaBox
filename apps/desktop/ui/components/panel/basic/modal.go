@@ -21,9 +21,6 @@ import (
 // maxVisibleGames 对应 MAX_VISIBLE_GAMES。
 const maxVisibleGames = 200
 
-// monoFont 是 font-mono 在 Windows 上实际生效的字体（ui-monospace、SFMono-Regular、Menlo、Monaco 都没有）。
-const monoFont = "Consolas"
-
 // gamePathChange 对应 GamePathChangePreview：一个游戏的代表性路径变化。
 type gamePathChange struct {
 	key          string
@@ -319,7 +316,7 @@ func pathPrefixDiff(c *ui.Context, t *theme.Theme, ch gamePathChange, oldLibrary
 	space := ui.Span{Text: "\uFFFC", ObjectWidth: 6, ObjectHeight: 1} // mx-1.5
 	f := theme.TextXS
 	full := ch.oldPath + " → " + ch.newPath
-	d := components.LineOverflow(ui.Span{Text: full, Font: monoFont, Size: f.Size}, f.Line)
+	d := components.LineOverflow(ui.Span{Text: full, Font: theme.ActiveMonoFont(), Size: f.Size}, f.Line)
 	ui.RichText(c,
 		ui.Span{Text: oldPrefix, Background: t.Pick(theme.Error100, theme.Error900.Alpha(0.35)), Radius: 4,
 			Color: t.Pick(theme.Error700, theme.Error300), Strikethrough: true, DecorationColor: theme.Error500.Alpha(0.7)},
@@ -329,7 +326,7 @@ func pathPrefixDiff(c *ui.Context, t *theme.Theme, ch gamePathChange, oldLibrary
 		ui.Span{Text: newPrefix, Background: t.Pick(theme.Success100, theme.Success900.Alpha(0.35)), Radius: 4,
 			Color: t.Pick(theme.Success700, theme.Success300)},
 		ui.Span{Text: suffix},
-	).Font(monoFont).FontSize(f.Size).FixedLineHeight(f.Line).TextColor(t.Pick(theme.Brand800, theme.Brand200)).
+	).Font(theme.ActiveMonoFont()).FontSize(f.Size).FixedLineHeight(f.Line).TextColor(t.Pick(theme.Brand800, theme.Brand200)).
 		SingleLine().Margin(-d, 0, -d, 0).Label(full).Tooltip(full)
 }
 

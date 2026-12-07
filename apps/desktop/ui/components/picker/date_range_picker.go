@@ -194,7 +194,7 @@ func DateRangePicker(c *ui.Context, t *theme.Theme, key string, p DateRangeProps
 // fitText 是 truncate 的文字：宽度取实测宽度（最多 maxW）。components.Text 加 SingleLine 时，
 // 浮点误差会让刚好放得下的文字也被截成省略号（better.Button 的 Label 有同样的问题），所以显式给宽度。
 func fitText(c *ui.Context, s string, f theme.FontStep, weight int, color ui.Color, maxW float32) ui.Element {
-	w, _ := c.MeasureText(0, ui.Span{Text: s, Font: theme.UIFont, Size: f.Size, Weight: weight})
+	w, _ := c.MeasureText(0, ui.Span{Text: s, Font: theme.ActiveUIFont(), Size: f.Size, Weight: weight})
 	e := components.Text(c, s, f, weight, color).SingleLine().Shrink(1).MinWidth(0)
 	if maxW > 0 {
 		w = min(w+0.5, maxW)

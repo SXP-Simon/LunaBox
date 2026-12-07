@@ -189,8 +189,8 @@ func (f *Flow) manualByID(c *ui.Context, t *theme.Theme, enabled []enums.SourceT
 				FontSize(theme.TextSM.Size).FixedLineHeight(theme.TextSM.Line).TextColor(t.TextStrong).
 				Background(t.Themed("inputBg", t.InputBg, t.Pick(theme.Brand50, theme.Brand700))).Border(t.HL, t.Themed("inputBorder", t.InputBorder, t.Pick(theme.Brand300, theme.Brand600))).
 				Placeholder(locales.BatchImportModalInputId()).Label(locales.BatchImportModalInputId())
-			if theme.UIFont != "" {
-				in.Font(theme.UIFont)
+			if family := theme.ActiveUIFont(); family != "" {
+				in.Font(family)
 			}
 			disabled := m.id == "" || m.searching
 			btn := ui.ButtonBase(c.Key("search")).Padding(6, 16).Radius(t.ControlRadius(4)).Center().FocusRing(false)

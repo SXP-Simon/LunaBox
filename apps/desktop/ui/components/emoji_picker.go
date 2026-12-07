@@ -145,8 +145,8 @@ func emojiPanel(c *ui.Context, t *theme.Theme, s *emojiPickerState, hasValue boo
 				Icon(c, "magnify", 16, muted).Margin(0, 0, 0, 10)
 				in := ui.TextInputBase(c.Key("search"), &s.query).Grow(1).Basis(0).MinWidth(0).Padding(0, 8).
 					FontSize(theme.TextSM.Size).FixedLineHeight(theme.TextSM.Line).TextColor(text).Placeholder("Search").Label("Search")
-				if theme.UIFont != "" {
-					in.Font(theme.UIFont)
+				if family := theme.ActiveUIFont(); family != "" {
+					in.Font(family)
 				}
 				if in.Focused() {
 					box.BorderColor(t.InputFocus)
@@ -301,5 +301,5 @@ func searchEmoji(query string) []assets.Emoji {
 
 // EmojiText 用彩色表情字体显示表情（--emoji-font-family 在 Windows 上是 Segoe UI Emoji）。
 func EmojiText(c *ui.Context, s string, size float32) ui.Element {
-	return ui.Text(c, s).Font("Segoe UI Emoji").FontSize(size).FixedLineHeight(size).NoWrap()
+	return ui.Text(c, s).Font(theme.FontWithOverride("Segoe UI Emoji")).FontSize(size).FixedLineHeight(size).NoWrap()
 }

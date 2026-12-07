@@ -30,7 +30,6 @@ const (
 	trendMinH    = 288 // min-h-[18rem]
 	gameTrendH   = 320 // h-80
 	tagChartMinH = 128 // min-h-32
-	monoFont     = "Consolas"
 )
 
 // 视口断点（Tailwind 的 sm、md、lg、2xl），按窗口宽度判断。
@@ -316,8 +315,8 @@ func (p *Page) summaryCards(c *ui.Context, t *theme.Theme, s *vo.PeriodStats, wi
 				d := components.TextOverflow(it.value, theme.TextXL, theme.WeightBold)
 				v := ui.RichText(c, spans...).FontSize(theme.TextXL.Size).FixedLineHeight(theme.TextXL.Line).
 					FontWeight(theme.WeightBold).TextColor(t.TextStrong).Margin(-d, 0, -d, 0)
-				if theme.UIFont != "" {
-					v.Font(theme.UIFont)
+				if family := theme.ActiveUIFont(); family != "" {
+					v.Font(family)
 				}
 				if it.noWrap {
 					v.NoWrap()
@@ -426,8 +425,8 @@ func (p *Page) leaderboardHero(c *ui.Context, t *theme.Theme, g vo.GamePlayStats
 		ui.Column(c).Grow(1).Basis(0).MinWidth(0).Children(func() {
 			components.Text(c, g.GameName, theme.TextSM, theme.WeightBold, t.TextStrong).SingleLine()
 			// text-base font-mono font-semibold text-neutral-700 dark:text-neutral-300 mt-0.5
-			components.TextMargin(c, timefmt.Duration(g.TotalDuration), theme.TextBase, theme.WeightSemibold,
-				t.Pick(theme.Neutral700, theme.Neutral300), 2, 0, 0, 0).Font(monoFont)
+			components.TextMarginWithFont(c, timefmt.Duration(g.TotalDuration), theme.TextBase, theme.WeightSemibold,
+				t.Pick(theme.Neutral700, theme.Neutral300), theme.ActiveMonoFont(), 2, 0, 0, 0)
 		})
 	})
 }
@@ -451,8 +450,8 @@ func (p *Page) leaderboardRow(c *ui.Context, t *theme.Theme, g vo.GamePlayStats,
 		ui.Column(c).Grow(1).Basis(0).MinWidth(0).Children(func() {
 			components.Text(c, g.GameName, theme.TextXS, theme.WeightMedium, t.TextStrong).SingleLine()
 			// text-[11px] font-mono text-brand-600 dark:text-brand-300 mt-0.5（行高继承 1.5）
-			components.TextMargin(c, timefmt.Duration(g.TotalDuration), theme.FontStep{Size: 11, Line: 16.5}, theme.WeightNormal,
-				t.Pick(theme.Brand600, theme.Brand300), 2, 0, 0, 0).Font(monoFont)
+			components.TextMarginWithFont(c, timefmt.Duration(g.TotalDuration), theme.FontStep{Size: 11, Line: 16.5}, theme.WeightNormal,
+				t.Pick(theme.Brand600, theme.Brand300), theme.ActiveMonoFont(), 2, 0, 0, 0)
 		})
 	})
 }
@@ -664,8 +663,8 @@ func (p *Page) modalRow(c *ui.Context, t *theme.Theme, g vo.GamePlayStats, rank 
 		shadowSM(p.cover(c, t, g, 40, 56))
 		ui.Column(c).Grow(1).Basis(0).MinWidth(0).Children(func() {
 			components.Text(c, g.GameName, theme.TextSM, theme.WeightMedium, t.TextStrong).SingleLine()
-			components.TextMargin(c, timefmt.Duration(g.TotalDuration), theme.TextXS, theme.WeightNormal,
-				t.Pick(theme.Brand600, theme.Brand300), 2, 0, 0, 0).Font(monoFont)
+			components.TextMarginWithFont(c, timefmt.Duration(g.TotalDuration), theme.TextXS, theme.WeightNormal,
+				t.Pick(theme.Brand600, theme.Brand300), theme.ActiveMonoFont(), 2, 0, 0, 0)
 		})
 	})
 }

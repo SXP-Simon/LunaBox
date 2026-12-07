@@ -363,8 +363,8 @@ func field(c *ui.Context, t *theme.Theme, key string, value *string, label, plac
 	if placeholder != "" {
 		in.Placeholder(placeholder)
 	}
-	if theme.UIFont != "" {
-		in.Font(theme.UIFont)
+	if family := theme.ActiveUIFont(); family != "" {
+		in.Font(family)
 	}
 	return in
 }

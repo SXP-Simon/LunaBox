@@ -42,9 +42,6 @@ var (
 	defaultBorder = ui.Hex("#e5e7eb") // border-brand-250 不在色板里，回落到预设的 --un-default-border-color
 )
 
-// monoFont 是 font-mono 在 Windows 上实际生效的字体（ui-monospace、SFMono-Regular、Menlo、Monaco 都没有）。
-const monoFont = "Consolas"
-
 type saveStatus int
 
 const (
@@ -303,7 +300,7 @@ func (s *State) header(c *ui.Context, t *theme.Theme, p panel.Game) {
 		if s.rating > 0 {
 			label = locales.GameReviewRatingValue(strconv.Itoa(s.rating))
 		}
-		components.Text(c, label, theme.TextXS, theme.WeightNormal, muted).Font(monoFont).NoWrap()
+		components.MonoText(c, label, theme.TextXS, theme.WeightNormal, muted).NoWrap()
 		if s.rating > 0 {
 			// border-0 bg-transparent p-0 text-xs text-brand-500 underline-offset-2 hover:text-brand-800 hover:underline
 			// dark:text-brand-400 dark:hover:text-brand-200
@@ -417,8 +414,8 @@ func (s *State) textarea(c *ui.Context, t *theme.Theme) {
 			FontSize(textSMLeading.Size).FixedLineHeight(textSMLeading.Line).TextColor(t.Pick(theme.Brand900, theme.White)).
 			Background(t.Pick(theme.Brand50, theme.Brand750)).Label(locales.GameReviewContentLabel()).
 			Placeholder(locales.GameReviewContentPlaceholder()).PlaceholderColor(t.FieldPlaceholder())
-		if theme.UIFont != "" {
-			ta.Font(theme.UIFont)
+		if family := theme.ActiveUIFont(); family != "" {
+			ta.Font(family)
 		}
 		border := t.Pick(defaultBorder, theme.Brand700)
 		if ta.Focused() {
@@ -432,8 +429,8 @@ func (s *State) textarea(c *ui.Context, t *theme.Theme) {
 			s.shown = s.content
 			s.markEdited(c.Now())
 		}
-		components.Text(c, fmt.Sprintf("%d/%d", utf16Len(s.content), contentMaxLength), theme.TextXS, theme.WeightNormal,
-			t.Pick(theme.Brand400, theme.Brand500)).Font(monoFont).NoWrap().Absolute().Bottom(16).Right(16).PassThrough()
+		components.MonoText(c, fmt.Sprintf("%d/%d", utf16Len(s.content), contentMaxLength), theme.TextXS, theme.WeightNormal,
+			t.Pick(theme.Brand400, theme.Brand500)).NoWrap().Absolute().Bottom(16).Right(16).PassThrough()
 	})
 }
 

@@ -5,9 +5,12 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/egoist/mygo/ui"
+
 	"lunabox/desktop/ui/components/better"
 	"lunabox/desktop/ui/env"
 	"lunabox/desktop/ui/locales"
+	"lunabox/desktop/ui/theme"
 )
 
 // appZoomOptions 对应 appZoomOptions：标签是 Math.round(value * 100)%，值是 String(value)。
@@ -71,4 +74,49 @@ var commonTimezones = []better.SelectOption{
 	{Value: "Australia/Sydney", Label: "Sydney Time (UTC+10)"},        // i18n:keep：原版写死的英文时区名
 	{Value: "Pacific/Auckland", Label: "Auckland Time (UTC+12)"},      // i18n:keep：原版写死的英文时区名
 	{Value: "UTC", Label: "Coordinated Universal Time (UTC)"},         // i18n:keep：原版写死的英文时区名
+}
+
+// FontPicker 是基础配置和初始设置向导共用的可搜索字体选择器。
+type FontPicker struct {
+	families []better.SelectOption
+	loading  bool
+}
+
+func (s *FontPicker) View(c *ui.Context, t *theme.Theme, e *env.Env, value string, onChange func(string)) {
+	better.Select(c, t, "select", better.SelectProps{
+		Value:             value,
+		Options:           s.options(e, value),
+		SearchPlaceholder: locales.SettingsBasicFontSearch(),
+		OnChange:          onChange,
+	})
+}
+
+func (s *FontPicker) options(e *env.Env, current string) []better.SelectOption {
+	if s.families == nil && !s.loading {
+		s.loading = true
+		e.Async(func() func() {
+			families := ui.FontFamilies()
+			options := make([]better.SelectOption, 0, len(families))
+			for _, f := range families {
+				options = append(options, better.SelectOption{Label: f.Name, Value: f.Name})
+			}
+			return func() {
+				s.families = options
+				s.loading = false
+			}
+		})
+	}
+
+	options := make([]better.SelectOption, 0, len(s.families)+2)
+	options = append(options, better.SelectOption{Label: locales.SettingsBasicFontDefault()})
+	options = append(options, s.families...)
+	if current != "" {
+		for _, o := range s.families {
+			if o.Value == current {
+				return options
+			}
+		}
+		options = append(options, better.SelectOption{Label: current, Value: current})
+	}
+	return options
 }

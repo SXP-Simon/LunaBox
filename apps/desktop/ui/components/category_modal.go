@@ -47,8 +47,8 @@ func CategoryModal(c *ui.Context, t *theme.Theme, key string, p CategoryModalPro
 					FontSize(theme.TextBase.Size).FixedLineHeight(theme.TextBase.Line).TextColor(t.TextStrong).
 					Background(fieldBg).Border(t.HL, fieldBorder).
 					Placeholder(locales.CategoriesModalNamePlaceholder()).Label(locales.CategoriesModalNamePlaceholder())
-				if theme.UIFont != "" {
-					in.Font(theme.UIFont)
+				if family := theme.ActiveUIFont(); family != "" {
+					in.Font(family)
 				}
 				if in.Focused() { // focus:ring-2 focus:ring-neutral-500
 					in.Shadow(0, 0, 0, 2, t.FieldFocus())

@@ -435,7 +435,7 @@ func (e *editor) metadataSection(c *ui.Context) {
 						muted := t.Pick(theme.Brand500, theme.Brand400)
 						ui.Row(c).MinWidth(0).Margin(2, 0, 0, 0).Gap(6).AlignItems(ui.Center).Children(func() {
 							components.Text(c, "ID", theme.TextXS, theme.WeightMedium, muted).NoWrap()
-							components.Text(c, id, theme.TextXS, theme.WeightNormal, muted).Font(monoFont).SingleLine().MinWidth(0)
+							components.MonoText(c, id, theme.TextXS, theme.WeightNormal, muted).SingleLine().MinWidth(0)
 						})
 					})
 				})
@@ -454,9 +454,6 @@ func (e *editor) metadataSection(c *ui.Context) {
 			})
 	})
 }
-
-// monoFont 是 font-mono 在 Windows 上实际生效的字体（ui-monospace、SFMono-Regular、Menlo、Monaco 都没有）。
-const monoFont = "Consolas"
 
 // defaultSourceIcon：flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-brand-200 text-brand-700
 // dark:bg-brand-700 dark:text-brand-200。方形图标（metasource.SquareIcon） h-full w-full object-cover，其他 logo

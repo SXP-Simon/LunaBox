@@ -225,8 +225,8 @@ func presetForm(c *ui.Context, t *theme.Theme, p FilterBarProps, translate tagna
 		in := ui.TextInputBase(c.Key("name"), &m.name).FillWidth().Padding(8, 10).Radius(t.ControlRadius(8)).AutoFocus().
 			FontSize(theme.TextXS.Size).FixedLineHeight(theme.TextXS.Line).TextColor(t.TextStrong).
 			Placeholder(locales.FilterPresetsNamePlaceholder()).PlaceholderColor(theme.Brand400).Label(locales.FilterPresetsName())
-		if theme.UIFont != "" {
-			in.Font(theme.UIFont)
+		if family := theme.ActiveUIFont(); family != "" {
+			in.Font(family)
 		}
 		bg, border := t.GlassInput(t.Pick(theme.White, theme.Brand900.Alpha(0.7)), t.PanelBorder)
 		if in.Focused() {

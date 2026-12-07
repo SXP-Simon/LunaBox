@@ -101,6 +101,7 @@ type AppConfig struct {
 	MetadataRefreshUseStrategy    bool                         `json:"metadata_refresh_use_strategy,omitempty"` // 更新元数据时套用高级组合策略（与导入时的开关分开）
 	SteamCoverOrientation         enums2.SteamCoverOrientation `json:"steam_cover_orientation,omitempty"`       // Steam 封面方向
 	Theme                         string                       `json:"theme"`                                   // light or dark
+	UIFontFamily                  string                       `json:"ui_font_family,omitempty"`                // empty uses the application defaults
 	Language                      string                       `json:"language"`                                // zh, en, etc.
 	SidebarOpen                   bool                         `json:"sidebar_open"`                            // 侧边栏是否展开
 	SidebarWidth                  int                          `json:"sidebar_width,omitempty"`                 // 侧边栏展开时的宽度（DIP），0 为默认宽度

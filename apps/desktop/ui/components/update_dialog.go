@@ -27,9 +27,6 @@ var (
 	accent900 = ui.Hex("#1e3a8a")
 )
 
-// monoFont 是 font-mono 在 Windows 的 Chromium 里实际生效的字体（ui-monospace、SFMono-Regular、Menlo、Monaco 都没有）。
-const monoFont = "Consolas"
-
 // 对话框的显示与关闭动画（transition-all duration-200；出现前先等 100ms，同原版的 setTimeout）。
 const (
 	updateDialogShowDelay = 100 * time.Millisecond
@@ -290,10 +287,10 @@ func updateDialogVersions(c *ui.Context, t *theme.Theme, info *service.UpdateChe
 	ui.Column(c.Key("versions")).FillWidth().Padding(16).Radius(8).Gap(8).
 		Background(t.Pick(theme.Brand50, theme.Brand900.Alpha(0.5))).Children(func() {
 		row("current", locales.UpdateDialogCurrentVersion(), func() {
-			Text(c, "v"+info.CurrentVer, theme.TextSM, theme.WeightMedium, t.TextStrong).Font(monoFont).NoWrap()
+			MonoText(c, "v"+info.CurrentVer, theme.TextSM, theme.WeightMedium, t.TextStrong).NoWrap()
 		})
 		row("latest", locales.UpdateDialogLatestVersion(), func() {
-			Text(c, "v"+info.LatestVer, theme.TextSM, theme.WeightSemibold, t.Pick(accent600, accent400)).Font(monoFont).NoWrap()
+			MonoText(c, "v"+info.LatestVer, theme.TextSM, theme.WeightSemibold, t.Pick(accent600, accent400)).NoWrap()
 		})
 		row("release", locales.UpdateDialogReleaseDate(), func() {
 			Text(c, info.ReleaseDate, theme.TextSM, theme.WeightNormal, t.TextStrong).NoWrap()
@@ -375,8 +372,8 @@ func changelogMarkdownOptions(t *theme.Theme) *markdown.Options {
 	text := t.Pick(theme.Brand700, theme.Brand300)
 	th := &markdown.Theme{
 		FontSize:       theme.TextXS.Size,
-		Font:           theme.UIFont,
-		CodeFont:       monoFont,
+		Font:           theme.ActiveUIFont(),
+		CodeFont:       theme.ActiveMonoFont(),
 		LineHeight:     theme.TextXS.Line / theme.TextXS.Size,
 		Text:           text,
 		Strong:         t.TextStrong,
@@ -441,7 +438,7 @@ func updateDialogProgress(c *ui.Context, t *theme.Theme, s *UpdateDialogState) {
 			Text(c, text, theme.TextXS, theme.WeightNormal, t.Pick(theme.Brand600, theme.Brand300)).SingleLine().Shrink(1).MinWidth(0)
 			if downloading {
 				Text(c, strconv.Itoa(pr.Percent)+"%", theme.TextXS, theme.WeightMedium, t.Pick(theme.Brand800, theme.Brand100)).
-					Font(monoFont).NoWrap().Shrink(0)
+					Font(theme.ActiveMonoFont()).NoWrap().Shrink(0)
 			}
 		})
 		value := 1.0

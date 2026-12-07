@@ -43,8 +43,8 @@ func Textarea(c *ui.Context, t *theme.Theme, key string, value *string, p Textar
 	if !p.Borderless {
 		ta.Radius(t.ControlRadius(6))
 	}
-	if theme.UIFont != "" {
-		ta.Font(theme.UIFont)
+	if family := theme.ActiveUIFont(); family != "" {
+		ta.Font(family)
 	}
 	label := p.Label
 	if label == "" {
